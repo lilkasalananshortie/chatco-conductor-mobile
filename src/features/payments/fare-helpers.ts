@@ -1,4 +1,4 @@
-import type { CommuterType, FareConfig, FarePoint } from "../../core/domain/types";
+import type { CommuterType, FareConfig, FarePoint, Shift } from "../../core/domain/types";
 
 export const DEFAULT_FARE_CONFIG: FareConfig = {
   baseBarangayCount: 4,
@@ -49,6 +49,14 @@ export function pointsMatchingNumber(points: FarePoint[], query: string): FarePo
   if (!digits) return points;
   const wanted = Number(digits);
   return points.filter((point) => point.pointNumber === wanted);
+}
+
+/**
+ * Display order only: Calumpit first, or the Meycauayan end first on the return
+ * trip. Fares use each location's point number, so they don't depend on this.
+ */
+export function pointsInTripOrder(points: FarePoint[], direction: Shift["tripDirection"]): FarePoint[] {
+  return direction === "REVERSE" ? [...points].reverse() : points;
 }
 
 export function selectedPointName(point: FarePoint, subPoint: string | null): string {
