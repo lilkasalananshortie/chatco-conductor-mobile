@@ -22,6 +22,7 @@ import {
   getBarangaysTraversed,
   getFareBetween,
   pointSelectionComplete,
+  pointsInTripOrder,
   pointsMatchingNumber,
   selectedPointName,
   subDropoffPoints,
@@ -209,8 +210,11 @@ export function usePaymentFlow({
   const groupGrossFare = (fareInfo?.regularFare ?? 0) * groupPassengerCount;
   const groupDiscount = groupGrossFare - groupTotalFare;
 
-  // Filtered points by point number
-  const filteredPoints = useMemo(() => pointsMatchingNumber(pointAreas, searchQuery), [pointAreas, searchQuery]);
+  // Filtered by point number, then listed in the order of the current trip
+  const filteredPoints = useMemo(
+    () => pointsInTripOrder(pointsMatchingNumber(pointAreas, searchQuery), shift.tripDirection),
+    [pointAreas, searchQuery, shift.tripDirection],
+  );
 
   const clearPickup = () => {
     setPickupPoint(null);
