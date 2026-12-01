@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import type { FarePoint } from "../../../core/domain/types";
-import { pointSearchDigits, pointsMatchingNumber, selectedPointName } from "../fare-helpers";
+import { getFareBetween, DEFAULT_FARE_CONFIG, pointsInTripOrder, pointSearchDigits, pointsMatchingNumber, selectedPointName } from "../fare-helpers";
 
 const names = ["Calumpit", "C.I. (Colegio de Calumpit)", "Bagbag", "San Marcos"];
 const points = Array.from({ length: 33 }, (_, index): FarePoint => ({
@@ -50,4 +50,23 @@ test("a chosen sub-stop is part of the saved stop name, as on the web", () => {
 
 test("input keeps digits only, up to three", () => {
   expect(pointSearchDigits(" 1a2-3 4")).toBe("123");
+});
+
+test("forward and unknown trips keep the published order", () => {
+  expect(pointsInTripOrder(points, "FORWARD")).toEqual(points);
+  expect(pointsInTripOrder(points, undefined)).toEqual(points);
+});
+
+test("the return trip lists the last point first without changing the points or fares", () => {
+  const before = JSON.stringify(points);
+  const reversed = pointsInTripOrder(points, "REVERSE");
+  expect(reversed.map((point) => point.pointNumber)).toEqual(Array.from({ length: 33 }, (_, index) => 33 - index));
+  expect(reversed[0]).toBe(points[32]);
+  expect(JSON.stringify(points)).toBe(before);
+  expect(getFareBetween(reversed[0]!, reversed[32]!, DEFAULT_FARE_CONFIG, false))
+    .toBe(getFareBetween(points[32]!, points[0]!, DEFAULT_FARE_CONFIG, false));
+});
+
+test("a search on the return trip still finds only its point", () => {
+  expect(pointsInTripOrder(pointsMatchingNumber(points, "2"), "REVERSE").map((point) => point.pointNumber)).toEqual([2]);
 });

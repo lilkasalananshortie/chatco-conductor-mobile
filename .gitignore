@@ -17,3 +17,6 @@ ios/
 *.key
 *.mobileprovision
 web-build/
+
+# Built APKs stay local.
+*.apk
